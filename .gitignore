@@ -1,2 +1,5 @@
 .git
 .venv
+
+notes/
+scripts/__pycache__

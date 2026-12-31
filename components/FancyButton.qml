@@ -7,7 +7,10 @@ Button {
     id: root
 
     text: "+"
+
     font.pixelSize: 40
+    font.family: "DepartureMono Nerd Font Mono"
+
     padding: 0
     width: 50
     height: 50

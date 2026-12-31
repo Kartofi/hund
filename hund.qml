@@ -1,13 +1,36 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import QtQuick.Controls
-import Quickshell.Io
 
 import "components"
 
 PanelWindow {
+    id: root
     implicitWidth: 500
+
+    property bool editorOpen: false
+    property bool quitting: false
+
+    function goBack() {
+        NotesManager.saveNote(NotesManager.editingNote, noteEditor.text);
+        root.editorOpen = false;
+        NotesManager.loadNotes();
+    }
+
+    function quitApp() {
+        if (renamePopup.visible || deleteConfirm.visible) {
+            renamePopup.visible = false;
+            deleteConfirm.visible = false;
+            return;
+        }
+        if (root.editorOpen) {
+            root.goBack();
+        } else if (NotesManager.saving) {
+            root.quitting = true;
+        } else {
+            Qt.quit();
+        }
+    }
 
     anchors {
         left: true
@@ -24,10 +47,14 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
 
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "hund"
 
-    color: "transparent"
+    Keybinds {
+        onEscapePressed: root.quitApp()
+    }
 
+    color: "transparent"
 
     Rectangle {
         anchors.fill: parent
@@ -38,63 +65,49 @@ PanelWindow {
 
         radius: 24
 
-        Column {
+        NotesList {
             anchors.fill: parent
+            visible: !root.editorOpen
 
-            spacing: 8
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-
-                anchors.top: parent.top
-                anchors.topMargin: 30
-
-                text: "Hund 🐕"
-                font.pixelSize: 28
-                font.bold: true
-                font.family: "DepartureMono Nerd Font Mono"
-                color: Theme.font_color
+            onEditRequested: function(name) {
+                NotesManager.readNote(name);
             }
-            FancyButton {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.topMargin: 25
-                anchors.rightMargin: 25
-
-                text: "+"
-                onClicked: {
-                    console.log("clicked");
-                    cardModel.append({
-                        label: "Item " + (cardModel.count + 1)
-                    });
-                }
+            onDeleteRequested: function(name) {
+                deleteConfirm.noteName = name;
+                deleteConfirm.visible = true;
             }
-
-            ListModel {
-                id: cardModel
-                ListElement {
-                    path: "Item 1"
-                }
+            onRenameRequested: function(name) {
+                renamePopup.noteName = name;
+                renamePopup.visible = true;
             }
-            Column {
-                anchors.top: parent.top
-                anchors.topMargin: 80
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 10
+        }
 
-                Repeater {
-                    model: cardModel
+        NoteEditor {
+            id: noteEditor
+            anchors.fill: parent
+            visible: root.editorOpen
 
-                    delegate: FancyButton {
-                        width: 200
-                        text: model.label
+            onBackRequested: root.goBack()
+        }
 
-                                               onClicked: {
-                            NotesManager.loadNotes() 
-                            cardModel.setProperty(index, "label", "Edited " + (index + 1));
-                        }
-                    }
-                }
+        DeleteConfirmPopup {
+            id: deleteConfirm
+        }
+
+        RenamePopup {
+            id: renamePopup
+        }
+
+        Connections {
+            target: NotesManager
+            function onNoteLoaded(content) {
+                noteEditor.text = content;
+                root.editorOpen = true;
+                noteEditor.focusEditor();
+            }
+            function onSaved() {
+                if (root.quitting)
+                    Qt.quit();
             }
         }
     }
