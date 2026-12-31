@@ -2,6 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import QtQuick.Controls
+import Quickshell.Io
+
+import "components"
 
 PanelWindow {
     implicitWidth: 500
@@ -51,35 +54,45 @@ PanelWindow {
                 font.family: "DepartureMono Nerd Font Mono"
                 color: Theme.font_color
             }
-            Button {
+            FancyButton {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.topMargin: 25
                 anchors.rightMargin: 25
 
                 text: "+"
-                font.pixelSize: 40
-                padding: 0
-
-                width: 50
-                height: 50
-
-                contentItem: Text {
-                    text: parent.text
-                    font: parent.font
-                    color: parent.down ? Theme.accent_color : parent.hovered ? Theme.bg_color : Theme.accent_color
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-
-                background: Rectangle {
-                    color: parent.down ? Theme.bg_color : parent.hovered ? Theme.accent_color : Theme.bg_color
-                    radius: 8
-                    border.width: 2
-                    border.color: parent.down ? Theme.accent_color : parent.hovered ? Theme.bg_color : Theme.accent_color
-                }
                 onClicked: {
-                    console.log(123);
+                    console.log("clicked");
+                    cardModel.append({
+                        label: "Item " + (cardModel.count + 1)
+                    });
+                }
+            }
+
+            ListModel {
+                id: cardModel
+                ListElement {
+                    path: "Item 1"
+                }
+            }
+            Column {
+                anchors.top: parent.top
+                anchors.topMargin: 80
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 10
+
+                Repeater {
+                    model: cardModel
+
+                    delegate: FancyButton {
+                        width: 200
+                        text: model.label
+
+                        // EDIT this specific component when clicked
+                        onClicked: {
+                            cardModel.setProperty(index, "label", "Edited " + (index + 1));
+                        }
+                    }
                 }
             }
         }
