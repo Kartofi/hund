@@ -28,6 +28,7 @@ PanelWindow {
 
     color: "transparent"
 
+
     Rectangle {
         anchors.fill: parent
         color: Theme.bg_color
@@ -88,8 +89,8 @@ PanelWindow {
                         width: 200
                         text: model.label
 
-                        // EDIT this specific component when clicked
-                        onClicked: {
+                                               onClicked: {
+                            NotesManager.loadNotes() 
                             cardModel.setProperty(index, "label", "Edited " + (index + 1));
                         }
                     }

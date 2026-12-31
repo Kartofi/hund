@@ -1,7 +1,10 @@
 import json
 import sys
 from pathlib import Path
+import os
 
+print(os.getenv("NOTES_PATH"))
+sys.exit()
 # usage notes.py [action] [id] [content (not req)]
 
 # 0 List all

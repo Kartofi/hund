@@ -12,7 +12,7 @@ Singleton {
     property color font_color: "#313244"
 
     Process {
-        id: pyProc
+        id: load_colors
         command: ["python", Quickshell.shellPath("scripts/get_css_colors.py")]
         running: true
 
@@ -25,6 +25,8 @@ Singleton {
               root.bg2_color = json_colors.bg2_color
               root.accent_color = json_colors.accent_color
               root.font_color = json_colors.font_color
+
+              console.log("Loaded colors!")
             }
         }
     }
