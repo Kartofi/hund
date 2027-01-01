@@ -48,7 +48,7 @@ Item {
                 width: 450
                 height: 48
                 radius: 6
-                color: Theme.bg2_color
+                color: Theme.bg_color
                 border.color: Theme.accent_color
                 border.width: 1
 
